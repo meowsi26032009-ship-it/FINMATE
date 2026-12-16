@@ -112,6 +112,10 @@ def add_transaction(d, t, c, amount, note):
 def remove_transaction(tid):
     with db() as conn:
         conn.execute("DELETE FROM transactions WHERE id = ?", (int(tid),))
+        # Nếu đã xóa hết giao dịch, đặt lại bộ đếm ID để lần thêm tiếp theo bắt đầu từ 1.
+        remaining = conn.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
+        if remaining == 0:
+            conn.execute("DELETE FROM sqlite_sequence WHERE name='transactions'")
 
 def get_budget():
     with db() as conn:
@@ -145,6 +149,10 @@ def update_goal(gid, saved):
 def delete_goal(gid):
     with db() as conn:
         conn.execute("DELETE FROM goals WHERE id=?", (int(gid),))
+        # Nếu đã xóa hết mục tiêu, đặt lại bộ đếm ID để lần tạo tiếp theo bắt đầu từ 1.
+        remaining = conn.execute("SELECT COUNT(*) FROM goals").fetchone()[0]
+        if remaining == 0:
+            conn.execute("DELETE FROM sqlite_sequence WHERE name='goals'")
 
 init_db()
 df = get_transactions()
@@ -322,14 +330,24 @@ elif page == "Giao dịch":
     with st.container(border=True):
         card_title("Lịch sử giao dịch")
         if not df.empty:
-            st.dataframe(df, use_container_width=True, hide_index=True)
+            # STT chỉ dùng để hiển thị, luôn được đánh lại từ 1 sau mỗi lần xóa.
+            history = df[["trans_date", "trans_type", "category", "amount", "note"]].copy()
+            history.insert(0, "STT", range(1, len(history) + 1))
+            history["trans_date"] = history["trans_date"].dt.strftime("%d/%m/%Y")
+            history.columns = ["STT", "Ngày", "Loại", "Danh mục", "Số tiền (VNĐ)", "Ghi chú"]
+            st.dataframe(history, use_container_width=True, hide_index=True)
+
             ids = df["id"].tolist()
-            selected_id = st.selectbox("Chọn mã giao dịch muốn xóa", ids)
+            selected_id = st.selectbox(
+                "Chọn giao dịch muốn xóa",
+                ids,
+                format_func=lambda value: f"Giao dịch {ids.index(value) + 1}"
+            )
             if st.button("Xóa giao dịch đã chọn"):
                 remove_transaction(selected_id)
-                st.success("Đã xóa giao dịch.")
+                st.success("Đã xóa giao dịch. Thứ tự hiển thị đã được cập nhật.")
                 st.rerun()
-            csv = df.to_csv(index=False).encode("utf-8-sig")
+            csv = history.to_csv(index=False).encode("utf-8-sig")
             st.download_button("Tải dữ liệu CSV", csv, "finmate_transactions.csv", "text/csv")
         else:
             st.info("Chưa có dữ liệu. Hãy thêm giao dịch đầu tiên.")
@@ -371,12 +389,17 @@ elif page == "Mục tiêu":
     with st.container(border=True):
         card_title("Các mục tiêu của bạn")
         if not goals.empty:
-            for _, g in goals.iterrows():
+            for number, (_, g) in enumerate(goals.iterrows(), start=1):
                 pct = min(g["saved"]/g["target"], 1) if g["target"] > 0 else 0
-                st.markdown(f"**{g['name']}**")
+                st.markdown(f"**{number}. {g['name']}**")
                 st.progress(pct)
                 st.caption(f"Đã có {money(g['saved'])} / {money(g['target'])} · Hoàn thành {pct*100:.1f}%")
-            gid = st.selectbox("Chọn mục tiêu để cập nhật", goals["id"].tolist())
+            goal_ids = goals["id"].tolist()
+            gid = st.selectbox(
+                "Chọn mục tiêu để cập nhật",
+                goal_ids,
+                format_func=lambda value: f"Mục tiêu {goal_ids.index(value) + 1}"
+            )
             current = goals.loc[goals["id"] == gid, "saved"].iloc[0]
             new_saved = st.number_input("Số tiền đã tiết kiệm mới (VNĐ)", min_value=0, value=int(current), step=50000)
             x, y = st.columns(2)
