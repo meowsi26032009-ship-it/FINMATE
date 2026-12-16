@@ -7,7 +7,7 @@ import calendar
 
 # -------------------- PAGE CONFIG --------------------
 st.set_page_config(
-    page_title="FINMATE | Personal Finance",
+    page_title="FINMATE | Quản lý tài chính cá nhân",
     page_icon="💙",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -18,148 +18,41 @@ DB = "finmate.db"
 # -------------------- CUSTOM DESIGN --------------------
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-
-:root {
-    --navy: #173b67;
-    --blue: #3478c8;
-    --blue-dark: #245fa8;
-    --blue-soft: #eaf3ff;
-    --sky: #d8eaff;
-    --ink: #20344d;
-    --muted: #71839a;
-    --line: #e2ebf5;
-    --white: #ffffff;
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+:root { --blue:#3978e8; --blue2:#65a8ff; --ink:#20304b; --muted:#77849a; --line:#e7effb; }
+html, body, [class*="css"] { font-family:'Be Vietnam Pro',sans-serif; }
+.stApp { background:linear-gradient(135deg,#f4f8ff 0%,#edf5ff 48%,#f8fbff 100%); color:var(--ink); }
+[data-testid="stHeader"] { background:rgba(244,248,255,.78); }
+.block-container { padding-top:1.55rem; padding-bottom:2.4rem; max-width:1500px; }
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#eaf3ff 0%,#f7faff 100%); border-right:1px solid #dce9fb; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color:#365276; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label { border-radius:13px; padding:7px 10px; transition:all .2s ease; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:#dcecff; }
+[data-testid="stMetric"], div[data-testid="stVerticalBlockBorderWrapper"] {
+ background:rgba(255,255,255,.92); border:1px solid rgba(213,229,250,.95); border-radius:22px;
+ box-shadow:0 9px 25px rgba(56,112,190,.10),0 2px 7px rgba(48,91,150,.06);
+ transition:transform .22s ease,box-shadow .22s ease; position:relative; overflow:hidden;
 }
-
-html, body, [class*="css"] {
-    font-family: 'DM Sans', sans-serif;
-    color: var(--ink);
-}
-.stApp {
-    background: linear-gradient(135deg, #f5f9ff 0%, #edf5ff 52%, #f8fbff 100%);
-}
-[data-testid="stHeader"] {
-    background: rgba(245,249,255,0.88);
-}
-.block-container {
-    padding-top: 1.8rem;
-    padding-bottom: 2.5rem;
-    max-width: 1500px;
-}
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%);
-    border-right: 1px solid var(--line);
-}
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-    color: var(--ink);
-}
-[data-testid="stMetric"] {
-    background: var(--white);
-    border: 1px solid var(--line);
-    padding: 20px 21px;
-    border-radius: 22px;
-    box-shadow: 0 7px 22px rgba(37, 86, 140, .07);
-    transition: transform .2s ease, box-shadow .2s ease;
-}
-[data-testid="stMetric"]:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 11px 26px rgba(37, 86, 140, .11);
-}
-[data-testid="stMetricLabel"] {
-    color: var(--muted);
-    font-weight: 600;
-}
-[data-testid="stMetricValue"] {
-    color: var(--navy);
-    font-weight: 800;
-}
-div.stButton > button, div.stFormSubmitButton > button,
-[data-testid="stDownloadButton"] > button {
-    background: linear-gradient(135deg, #438bd8, #2868b5);
-    color: white;
-    border: 0;
-    border-radius: 14px;
-    min-height: 43px;
-    font-weight: 700;
-    box-shadow: 0 5px 13px rgba(42, 105, 180, .16);
-    transition: all .2s ease;
-}
-div.stButton > button:hover, div.stFormSubmitButton > button:hover,
-[data-testid="stDownloadButton"] > button:hover {
-    background: linear-gradient(135deg, #3478c8, #1e579c);
-    color: white;
-    border: 0;
-    transform: translateY(-1px);
-}
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: rgba(255,255,255,.96);
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 16px;
-    box-shadow: 0 6px 20px rgba(37, 86, 140, .055);
-}
-div[data-testid="stDataFrame"] {
-    border: 1px solid var(--line);
-    border-radius: 15px;
-    overflow: hidden;
-}
-.stTextInput input, .stNumberInput input, .stDateInput input,
-.stSelectbox [data-baseweb="select"] > div {
-    border-radius: 12px !important;
-    border-color: #d8e5f3 !important;
-}
-.stProgress > div > div > div > div {
-    background: linear-gradient(90deg, #76b7f2, #3478c8);
-    border-radius: 20px;
-}
-.stProgress > div > div {
-    background: #e7f0fa;
-    border-radius: 20px;
-}
-div[role="radiogroup"] label {
-    border-radius: 12px;
-}
-h1, h2, h3 {
-    color: var(--navy);
-    letter-spacing: -.35px;
-}
-.small-muted {
-    color: var(--muted);
-    font-size: 13px;
-}
-.brand {
-    font-size: 26px;
-    font-weight: 800;
-    color: var(--navy);
-    letter-spacing: -1px;
-}
-.hero-title {
-    font-size: 32px;
-    font-weight: 800;
-    color: var(--navy);
-    letter-spacing: -1px;
-}
-.hero-sub {
-    color: var(--muted);
-    margin-top: -10px;
-    font-size: 14px;
-}
-.purple-chip {
-    display: inline-block;
-    background: #e3f0ff;
-    color: #2868b5;
-    border-radius: 20px;
-    padding: 6px 11px;
-    font-size: 12px;
-    font-weight: 700;
-}
-[data-testid="stAlert"] {
-    border-radius: 15px;
-}
-hr {
-    border-color: var(--line);
-}
+[data-testid="stMetric"] { padding:19px 20px; }
+div[data-testid="stVerticalBlockBorderWrapper"] { padding:15px; }
+[data-testid="stMetric"]:hover, div[data-testid="stVerticalBlockBorderWrapper"]:hover { transform:translateY(-2px); box-shadow:0 13px 30px rgba(56,112,190,.15),0 3px 9px rgba(48,91,150,.07); }
+[data-testid="stMetric"]:after, div[data-testid="stVerticalBlockBorderWrapper"]:after { content:'✦'; position:absolute; right:14px; top:9px; color:#a9d2ff; opacity:.65; font-size:14px; animation:twinkle 2.8s ease-in-out infinite; pointer-events:none; }
+@keyframes twinkle { 0%,100%{opacity:.25;transform:scale(.8) rotate(0)} 50%{opacity:.9;transform:scale(1.15) rotate(18deg)} }
+[data-testid="stMetricLabel"] { color:#71829b; font-weight:600; }
+[data-testid="stMetricValue"] { color:#245ca9; font-weight:800; }
+div.stButton>button, div.stFormSubmitButton>button, div.stDownloadButton>button { background:linear-gradient(110deg,#3978e8,#68adff); color:white; border:0; border-radius:14px; min-height:43px; font-weight:700; box-shadow:0 5px 13px rgba(57,120,232,.2); transition:all .2s ease; }
+div.stButton>button:hover, div.stFormSubmitButton>button:hover, div.stDownloadButton>button:hover { background:linear-gradient(110deg,#2868d7,#559cf2); color:white; border:0; transform:translateY(-2px); box-shadow:0 8px 18px rgba(57,120,232,.28); }
+[data-testid="stTextInput"] input,[data-testid="stNumberInput"] input,[data-testid="stDateInput"] input,[data-testid="stSelectbox"] div[data-baseweb="select"] { border-radius:12px!important; }
+[data-testid="stDataFrame"], [data-testid="stTable"] { border-radius:15px; overflow:hidden; }
+[data-testid="stProgressBar"] > div > div { background:linear-gradient(90deg,#3978e8,#78c4ff); border-radius:20px; }
+h1,h2,h3 { color:#203b62; }
+.small-muted { color:#8291a7; font-size:13px; }
+.brand { font-size:25px; font-weight:800; color:#245ca9; letter-spacing:-1px; }
+.hero-title { font-size:30px; font-weight:800; color:#234d80; letter-spacing:-.8px; }
+.hero-sub { color:#7c8da5; margin-top:-10px; font-size:14px; }
+.blue-chip { display:inline-block; background:#e2efff; color:#3978c8; border-radius:20px; padding:6px 11px; font-size:11px; font-weight:800; }
+[data-testid="stAlert"] { border-radius:15px; }
+@media (max-width: 700px) { .block-container{padding-left:1rem;padding-right:1rem}.hero-title{font-size:25px} }
 </style>
 """, unsafe_allow_html=True)
 
@@ -260,18 +153,18 @@ goals = get_goals()
 # -------------------- SIDEBAR --------------------
 with st.sidebar:
     st.markdown('<div class="brand">◉ FINMATE</div>', unsafe_allow_html=True)
-    st.caption("PERSONAL FINANCE")
+    st.caption("QUẢN LÝ TÀI CHÍNH CÁ NHÂN")
     st.divider()
 
     page = st.radio(
-        "MENU",
-        ["Dashboard", "Transactions", "Wallet", "Goals", "Budget", "Analytics", "Settings"],
+        "DANH MỤC",
+        ["Tổng quan", "Giao dịch", "Ví tiền", "Mục tiêu", "Ngân sách", "Phân tích", "Cài đặt"],
         label_visibility="visible"
     )
 
     st.divider()
-    st.caption("Smart money. Better future.")
-    st.markdown('<span class="purple-chip">STEAM PROJECT · 2026</span>', unsafe_allow_html=True)
+    st.caption("Quản lý tốt · Tương lai vững")
+    st.markdown('<span class="blue-chip">DỰ ÁN STEAM · 2026</span>', unsafe_allow_html=True)
 
 # -------------------- HELPERS --------------------
 def money(x):
@@ -291,15 +184,15 @@ def card_title(title, subtitle=None):
         st.markdown(f'<div class="small-muted">{subtitle}</div>', unsafe_allow_html=True)
 
 # -------------------- DASHBOARD --------------------
-if page == "Dashboard":
-    st.markdown('<div class="hero-title">Welcome back!</div>', unsafe_allow_html=True)
+if page == "Tổng quan":
+    st.markdown('<div class="hero-title">Chào mừng bạn quay lại!</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="hero-sub">Đây là thời điểm tốt để quản lý tài chính của bạn.</div>',
         unsafe_allow_html=True
     )
     st.write("")
 
-    selected = st.date_input("📅 Chọn tháng thống kê", value=date.today(), key="dash_month")
+    selected = st.date_input("📅 Chọn tháng xem thống kê", value=date.today(), key="dash_month")
     mdf = month_data(df, selected)
 
     income = mdf.loc[mdf["trans_type"] == "Thu nhập", "amount"].sum() if not mdf.empty else 0
@@ -308,17 +201,17 @@ if page == "Dashboard":
     all_saved = goals["saved"].sum() if not goals.empty else 0
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total balance · Số dư", money(balance))
-    c2.metric("Income · Thu nhập", money(income))
-    c3.metric("Expense · Chi tiêu", money(expense))
-    c4.metric("Total savings · Tiết kiệm mục tiêu", money(all_saved))
+    c1.metric("Số dư hiện tại", money(balance))
+    c2.metric("Thu nhập tháng này", money(income))
+    c3.metric("Chi tiêu tháng này", money(expense))
+    c4.metric("Tổng tiền đã tiết kiệm", money(all_saved))
 
     st.write("")
     left, right = st.columns([2.1, 1])
 
     with left:
         with st.container(border=True):
-            card_title("Money flow · Dòng tiền", "So sánh thu nhập và chi tiêu theo tháng")
+            card_title("Dòng tiền", "So sánh thu nhập và chi tiêu theo tháng")
             if not df.empty:
                 temp = df.copy()
                 temp["month"] = temp["trans_date"].dt.to_period("M").astype(str)
@@ -333,30 +226,30 @@ if page == "Dashboard":
                 fig = px.bar(
                     chart_data, x="month", y=["Thu nhập", "Chi tiêu"],
                     barmode="group",
-                    color_discrete_sequence=["#3478c8", "#a9d2f7"]
+                    color_discrete_sequence=["#2878e8", "#9bcfff"]
                 )
                 fig.update_layout(
                     height=290, margin=dict(l=5, r=5, t=15, b=5),
-                    paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)",
-                    legend_title_text="", font_color="#71839a",
+                    paper_bgcolor="white", plot_bgcolor="white",
+                    legend_title_text="", font_color="#637d9f",
                     xaxis_title="", yaxis_title="VNĐ"
                 )
                 fig.update_xaxes(showgrid=False)
-                fig.update_yaxes(gridcolor="#f0eef5", zeroline=False)
+                fig.update_yaxes(gridcolor="#e5efff", zeroline=False)
                 st.plotly_chart(fig, use_container_width=True)
             else:
                 st.info("Thêm giao dịch để xem biểu đồ dòng tiền.")
 
     with right:
         with st.container(border=True):
-            card_title("Budget · Ngân sách", "Mức sử dụng trong tháng")
+            card_title("Ngân sách", "Mức sử dụng trong tháng")
             budget = get_budget()
             ratio = min(expense / budget, 1) if budget > 0 else 0
             fig = px.pie(
                 names=["Đã chi", "Còn lại"],
                 values=[min(expense, budget), max(budget-expense, 0)],
                 hole=0.72,
-                color_discrete_sequence=["#3478c8", "#e4f1ff"]
+                color_discrete_sequence=["#2878e8", "#dcecff"]
             )
             fig.update_layout(
                 height=205, margin=dict(l=0, r=0, t=0, b=0),
@@ -364,7 +257,7 @@ if page == "Dashboard":
                 annotations=[dict(
                     text=f"{ratio*100:.0f}%",
                     x=0.5, y=0.5, font_size=25,
-                    font_color="#30264e", showarrow=False
+                    font_color="#174b91", showarrow=False
                 )]
             )
             st.plotly_chart(fig, use_container_width=True)
@@ -374,7 +267,7 @@ if page == "Dashboard":
 
     with lower_left:
         with st.container(border=True):
-            card_title("Recent transactions · Giao dịch gần đây")
+            card_title("Giao dịch gần đây")
             if not mdf.empty:
                 show = mdf[["trans_date", "trans_type", "category", "amount", "note"]].head(5).copy()
                 show["trans_date"] = show["trans_date"].dt.strftime("%d/%m/%Y")
@@ -389,7 +282,7 @@ if page == "Dashboard":
 
     with lower_right:
         with st.container(border=True):
-            card_title("Saving goals · Mục tiêu tiết kiệm")
+            card_title("Mục tiêu tiết kiệm")
             if not goals.empty:
                 for _, g in goals.head(4).iterrows():
                     pct = min(g["saved"] / g["target"], 1) if g["target"] > 0 else 0
@@ -397,15 +290,15 @@ if page == "Dashboard":
                     st.progress(pct)
                     st.caption(f"{money(g['saved'])} / {money(g['target'])} · {pct*100:.0f}%")
             else:
-                st.info("Thêm mục tiêu tiết kiệm tại mục Goals.")
+                st.info("Thêm mục tiêu tiết kiệm tại mục Mục tiêu.")
 
 # -------------------- TRANSACTIONS --------------------
-elif page == "Transactions":
-    st.markdown('<div class="hero-title">Transactions</div>', unsafe_allow_html=True)
+elif page == "Giao dịch":
+    st.markdown('<div class="hero-title">Giao dịch</div>', unsafe_allow_html=True)
     st.caption("Quản lý toàn bộ khoản thu và chi của bạn.")
 
     with st.container(border=True):
-        card_title("Add new transaction · Thêm giao dịch")
+        card_title("Thêm giao dịch mới")
         with st.form("add_transaction", clear_on_submit=True):
             a, b = st.columns(2)
             d = a.date_input("Ngày giao dịch", value=date.today())
@@ -427,11 +320,11 @@ elif page == "Transactions":
                     st.error("Số tiền phải lớn hơn 0.")
 
     with st.container(border=True):
-        card_title("Transaction history · Lịch sử giao dịch")
+        card_title("Lịch sử giao dịch")
         if not df.empty:
             st.dataframe(df, use_container_width=True, hide_index=True)
             ids = df["id"].tolist()
-            selected_id = st.selectbox("Chọn ID giao dịch muốn xóa", ids)
+            selected_id = st.selectbox("Chọn mã giao dịch muốn xóa", ids)
             if st.button("Xóa giao dịch đã chọn"):
                 remove_transaction(selected_id)
                 st.success("Đã xóa giao dịch.")
@@ -442,8 +335,8 @@ elif page == "Transactions":
             st.info("Chưa có dữ liệu. Hãy thêm giao dịch đầu tiên.")
 
 # -------------------- WALLET --------------------
-elif page == "Wallet":
-    st.markdown('<div class="hero-title">Wallet · Ví tiền</div>', unsafe_allow_html=True)
+elif page == "Ví tiền":
+    st.markdown('<div class="hero-title">Ví tiền</div>', unsafe_allow_html=True)
     st.caption("Tổng hợp dòng tiền hiện có.")
     total_income = df.loc[df["trans_type"] == "Thu nhập", "amount"].sum() if not df.empty else 0
     total_expense = df.loc[df["trans_type"] == "Chi tiêu", "amount"].sum() if not df.empty else 0
@@ -452,15 +345,15 @@ elif page == "Wallet":
     b.metric("Tổng chi tiêu", money(total_expense))
     c.metric("Số dư hiện tại", money(total_income-total_expense))
     with st.container(border=True):
-        card_title("Wallet overview · Tổng quan ví")
+        card_title("Tổng quan ví tiền")
         st.caption("Số dư được tính từ tổng thu nhập trừ tổng chi tiêu đã nhập.")
 
 # -------------------- GOALS --------------------
-elif page == "Goals":
-    st.markdown('<div class="hero-title">Saving goals · Mục tiêu tiết kiệm</div>', unsafe_allow_html=True)
+elif page == "Mục tiêu":
+    st.markdown('<div class="hero-title">Mục tiêu tiết kiệm</div>', unsafe_allow_html=True)
     st.caption("Theo dõi tiến độ các mục tiêu tài chính.")
     with st.container(border=True):
-        card_title("Create a goal · Tạo mục tiêu")
+        card_title("Tạo mục tiêu mới")
         with st.form("goal_form", clear_on_submit=True):
             name = st.text_input("Tên mục tiêu", placeholder="Ví dụ: Mua laptop")
             a, b = st.columns(2)
@@ -476,7 +369,7 @@ elif page == "Goals":
 
     goals = get_goals()
     with st.container(border=True):
-        card_title("Your goals · Các mục tiêu")
+        card_title("Các mục tiêu của bạn")
         if not goals.empty:
             for _, g in goals.iterrows():
                 pct = min(g["saved"]/g["target"], 1) if g["target"] > 0 else 0
@@ -497,12 +390,12 @@ elif page == "Goals":
             st.info("Bạn chưa tạo mục tiêu tiết kiệm nào.")
 
 # -------------------- BUDGET --------------------
-elif page == "Budget":
-    st.markdown('<div class="hero-title">Budget · Ngân sách</div>', unsafe_allow_html=True)
+elif page == "Ngân sách":
+    st.markdown('<div class="hero-title">Ngân sách</div>', unsafe_allow_html=True)
     st.caption("Thiết lập giới hạn chi tiêu theo tháng.")
     budget = get_budget()
     with st.container(border=True):
-        card_title("Monthly budget · Ngân sách tháng")
+        card_title("Ngân sách hằng tháng")
         new_budget = st.number_input("Ngân sách dự kiến (VNĐ)", min_value=0, value=int(budget), step=100000)
         if st.button("Lưu ngân sách"):
             set_budget(new_budget)
@@ -524,29 +417,29 @@ elif page == "Budget":
     st.progress(min(expense/new_budget, 1) if new_budget > 0 else 0)
 
 # -------------------- ANALYTICS --------------------
-elif page == "Analytics":
-    st.markdown('<div class="hero-title">Analytics · Phân tích dữ liệu</div>', unsafe_allow_html=True)
+elif page == "Phân tích":
+    st.markdown('<div class="hero-title">Phân tích dữ liệu</div>', unsafe_allow_html=True)
     st.caption("Khám phá thói quen chi tiêu từ dữ liệu giao dịch.")
     if not df.empty:
-        expenses = df[df["trans_type"] == "Chi tiêu"].copy()
+        expenses = df[df["trans_type"] == "Chi tiêu"]
         if not expenses.empty:
             category = expenses.groupby("category", as_index=False)["amount"].sum()
             fig = px.bar(category, x="category", y="amount",
-                         color="amount", color_continuous_scale=["#c8e2ff", "#3478c8"])
-            fig.update_layout(height=350, paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)",
+                         color="amount", color_continuous_scale=["#b9dcff", "#2878e8"])
+            fig.update_layout(height=350, paper_bgcolor="white", plot_bgcolor="white",
                               margin=dict(l=10, r=10, t=20, b=10),
                               xaxis_title="", yaxis_title="VNĐ", coloraxis_showscale=False)
             with st.container(border=True):
-                card_title("Expense by category · Chi tiêu theo danh mục")
+                card_title("Chi tiêu theo danh mục")
                 st.plotly_chart(fig, use_container_width=True)
 
             expenses["month"] = expenses["trans_date"].dt.to_period("M").astype(str)
             trend = expenses.groupby("month", as_index=False)["amount"].sum()
             with st.container(border=True):
-                card_title("Monthly expense trend · Xu hướng chi tiêu")
+                card_title("Xu hướng chi tiêu theo tháng")
                 fig2 = px.line(trend, x="month", y="amount", markers=True)
-                fig2.update_traces(line_color="#3478c8")
-                fig2.update_layout(height=300, paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)",
+                fig2.update_traces(line_color="#2878e8")
+                fig2.update_layout(height=300, paper_bgcolor="white", plot_bgcolor="white",
                                    margin=dict(l=10, r=10, t=20, b=10),
                                    xaxis_title="", yaxis_title="VNĐ")
                 st.plotly_chart(fig2, use_container_width=True)
@@ -556,10 +449,10 @@ elif page == "Analytics":
         st.info("Hãy thêm dữ liệu giao dịch trước.")
 
 # -------------------- SETTINGS --------------------
-elif page == "Settings":
-    st.markdown('<div class="hero-title">Settings · Cài đặt</div>', unsafe_allow_html=True)
+elif page == "Cài đặt":
+    st.markdown('<div class="hero-title">Cài đặt</div>', unsafe_allow_html=True)
     with st.container(border=True):
-        card_title("About FINMATE")
+        card_title("Giới thiệu FINMATE")
         st.write("FINMATE là sản phẩm dự án STEAM kết hợp Toán học và Tin học.")
         st.write("Các dữ liệu được lưu cục bộ trong tệp finmate.db trên máy tính.")
         st.warning("Đây là ứng dụng học tập thử nghiệm, không kết nối ngân hàng và không thay thế tư vấn tài chính.")
@@ -568,6 +461,6 @@ elif page == "Settings":
 
 st.markdown("---")
 st.markdown(
-    '<div style="text-align:center;color:#9994a8;font-size:12px;">FINMATE · Smart money, better future · STEAM Project</div>',
+    '<div style="text-align:center;color:#9994a8;font-size:12px;">FINMATE · Quản lý tốt, tương lai vững · Dự án STEAM</div>',
     unsafe_allow_html=True
 )
