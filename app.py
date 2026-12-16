@@ -8,7 +8,7 @@ import calendar
 # -------------------- PAGE CONFIG --------------------
 st.set_page_config(
     page_title="FINMATE | Personal Finance",
-    page_icon="💜",
+    page_icon="💙",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -20,93 +20,145 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
+:root {
+    --navy: #173b67;
+    --blue: #3478c8;
+    --blue-dark: #245fa8;
+    --blue-soft: #eaf3ff;
+    --sky: #d8eaff;
+    --ink: #20344d;
+    --muted: #71839a;
+    --line: #e2ebf5;
+    --white: #ffffff;
+}
+
 html, body, [class*="css"] {
     font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
 }
 .stApp {
-    background: #f0edff;
+    background: linear-gradient(135deg, #f5f9ff 0%, #edf5ff 52%, #f8fbff 100%);
 }
 [data-testid="stHeader"] {
-    background: rgba(240,237,255,0);
+    background: rgba(245,249,255,0.88);
 }
 .block-container {
-    padding-top: 1.5rem;
-    padding-bottom: 2rem;
+    padding-top: 1.8rem;
+    padding-bottom: 2.5rem;
     max-width: 1500px;
 }
 [data-testid="stSidebar"] {
-    background: #fbfaff;
-    border-right: 1px solid #ebe7fa;
+    background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%);
+    border-right: 1px solid var(--line);
 }
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-    color: #302b43;
+    color: var(--ink);
 }
 [data-testid="stMetric"] {
-    background: #ffffff;
-    border: 1px solid #e9e6f0;
-    padding: 18px 20px;
-    border-radius: 20px;
-    box-shadow: 0 3px 12px rgba(50,35,90,.035);
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: 20px 21px;
+    border-radius: 22px;
+    box-shadow: 0 7px 22px rgba(37, 86, 140, .07);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+[data-testid="stMetric"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 11px 26px rgba(37, 86, 140, .11);
 }
 [data-testid="stMetricLabel"] {
-    color: #777286;
+    color: var(--muted);
     font-weight: 600;
 }
 [data-testid="stMetricValue"] {
-    color: #211d2c;
+    color: var(--navy);
     font-weight: 800;
 }
-div.stButton > button, div.stFormSubmitButton > button {
-    background: #8068ee;
+div.stButton > button, div.stFormSubmitButton > button,
+[data-testid="stDownloadButton"] > button {
+    background: linear-gradient(135deg, #438bd8, #2868b5);
     color: white;
     border: 0;
     border-radius: 14px;
-    min-height: 42px;
-    font-weight: 600;
+    min-height: 43px;
+    font-weight: 700;
+    box-shadow: 0 5px 13px rgba(42, 105, 180, .16);
+    transition: all .2s ease;
 }
-div.stButton > button:hover, div.stFormSubmitButton > button:hover {
-    background: #6f58dc;
+div.stButton > button:hover, div.stFormSubmitButton > button:hover,
+[data-testid="stDownloadButton"] > button:hover {
+    background: linear-gradient(135deg, #3478c8, #1e579c);
     color: white;
     border: 0;
+    transform: translateY(-1px);
 }
 div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: white;
-    border: 1px solid #e9e6f0;
+    background: rgba(255,255,255,.96);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 6px 20px rgba(37, 86, 140, .055);
+}
+div[data-testid="stDataFrame"] {
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    overflow: hidden;
+}
+.stTextInput input, .stNumberInput input, .stDateInput input,
+.stSelectbox [data-baseweb="select"] > div {
+    border-radius: 12px !important;
+    border-color: #d8e5f3 !important;
+}
+.stProgress > div > div > div > div {
+    background: linear-gradient(90deg, #76b7f2, #3478c8);
     border-radius: 20px;
-    padding: 14px;
+}
+.stProgress > div > div {
+    background: #e7f0fa;
+    border-radius: 20px;
+}
+div[role="radiogroup"] label {
+    border-radius: 12px;
 }
 h1, h2, h3 {
-    color: #211d2c;
+    color: var(--navy);
+    letter-spacing: -.35px;
 }
 .small-muted {
-    color: #898598;
+    color: var(--muted);
     font-size: 13px;
 }
 .brand {
-    font-size: 25px;
+    font-size: 26px;
     font-weight: 800;
-    color: #28223b;
+    color: var(--navy);
     letter-spacing: -1px;
 }
 .hero-title {
-    font-size: 30px;
+    font-size: 32px;
     font-weight: 800;
-    color: #211d2c;
+    color: var(--navy);
     letter-spacing: -1px;
 }
 .hero-sub {
-    color: #898598;
-    margin-top: -12px;
+    color: var(--muted);
+    margin-top: -10px;
     font-size: 14px;
 }
 .purple-chip {
     display: inline-block;
-    background: #f0edff;
-    color: #715be0;
+    background: #e3f0ff;
+    color: #2868b5;
     border-radius: 20px;
-    padding: 5px 10px;
+    padding: 6px 11px;
     font-size: 12px;
     font-weight: 700;
+}
+[data-testid="stAlert"] {
+    border-radius: 15px;
+}
+hr {
+    border-color: var(--line);
 }
 </style>
 """, unsafe_allow_html=True)
@@ -281,12 +333,12 @@ if page == "Dashboard":
                 fig = px.bar(
                     chart_data, x="month", y=["Thu nhập", "Chi tiêu"],
                     barmode="group",
-                    color_discrete_sequence=["#8068ee", "#c6bafa"]
+                    color_discrete_sequence=["#3478c8", "#a9d2f7"]
                 )
                 fig.update_layout(
                     height=290, margin=dict(l=5, r=5, t=15, b=5),
-                    paper_bgcolor="white", plot_bgcolor="white",
-                    legend_title_text="", font_color="#777286",
+                    paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)",
+                    legend_title_text="", font_color="#71839a",
                     xaxis_title="", yaxis_title="VNĐ"
                 )
                 fig.update_xaxes(showgrid=False)
@@ -304,7 +356,7 @@ if page == "Dashboard":
                 names=["Đã chi", "Còn lại"],
                 values=[min(expense, budget), max(budget-expense, 0)],
                 hole=0.72,
-                color_discrete_sequence=["#8068ee", "#eeeafd"]
+                color_discrete_sequence=["#3478c8", "#e4f1ff"]
             )
             fig.update_layout(
                 height=205, margin=dict(l=0, r=0, t=0, b=0),
@@ -476,12 +528,12 @@ elif page == "Analytics":
     st.markdown('<div class="hero-title">Analytics · Phân tích dữ liệu</div>', unsafe_allow_html=True)
     st.caption("Khám phá thói quen chi tiêu từ dữ liệu giao dịch.")
     if not df.empty:
-        expenses = df[df["trans_type"] == "Chi tiêu"]
+        expenses = df[df["trans_type"] == "Chi tiêu"].copy()
         if not expenses.empty:
             category = expenses.groupby("category", as_index=False)["amount"].sum()
             fig = px.bar(category, x="category", y="amount",
-                         color="amount", color_continuous_scale=["#d9d1ff", "#8068ee"])
-            fig.update_layout(height=350, paper_bgcolor="white", plot_bgcolor="white",
+                         color="amount", color_continuous_scale=["#c8e2ff", "#3478c8"])
+            fig.update_layout(height=350, paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)",
                               margin=dict(l=10, r=10, t=20, b=10),
                               xaxis_title="", yaxis_title="VNĐ", coloraxis_showscale=False)
             with st.container(border=True):
@@ -493,8 +545,8 @@ elif page == "Analytics":
             with st.container(border=True):
                 card_title("Monthly expense trend · Xu hướng chi tiêu")
                 fig2 = px.line(trend, x="month", y="amount", markers=True)
-                fig2.update_traces(line_color="#8068ee")
-                fig2.update_layout(height=300, paper_bgcolor="white", plot_bgcolor="white",
+                fig2.update_traces(line_color="#3478c8")
+                fig2.update_layout(height=300, paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)",
                                    margin=dict(l=10, r=10, t=20, b=10),
                                    xaxis_title="", yaxis_title="VNĐ")
                 st.plotly_chart(fig2, use_container_width=True)
